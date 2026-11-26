@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block head %}{% if attempt %}<script src="/assets/take-exam.js" defer></script>{% endif %}{% endblock %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/dashboard#exams">← Exams &amp; results</a><h1>{{ exam.title }}</h1><p class="muted">{{ exam.questions|length }} questions · {{ maximum }} marks</p></div>
+  {% if attempt %}<span class="timer" id="exam-timer" data-deadline="{{ exam.deadline }}" data-now="{{ server_now }}">Time left <strong>—</strong></span>{% else %}<span class="badge open">Open</span>{% endif %}</header>
+{% if not attempt %}
+  <section class="panel start-exam"><h2>Before you start</h2><p>The exam closes {{ exam.deadline|date }}. Type your answers directly on the exam page. Answers are saved while you work.</p>
+  {% if exam.instructions %}<h3>Teacher instructions</h3><p class="preserve">{{ exam.instructions }}</p>{% endif %}
+  <form method="post" action="/student/exams/{{ exam.id }}/start"><button class="button primary">Start exam →</button></form></section>
+{% else %}
+  {% if exam.instructions %}<div class="notice preserve">{{ exam.instructions }}</div>{% endif %}
+  <div class="exam-tools"><span>Copy, cut, and paste are disabled on this exam page.</span><span id="save-status" role="status">Answers saved</span></div>
+  <noscript><p class="notice">Enable JavaScript for autosave and the live timer. You can still submit with the button.</p></noscript>
+  <form class="stack" id="exam-form" data-draft="/student/exams/{{ exam.id }}/draft" method="post" action="/student/exams/{{ exam.id }}/submit">
+    <input type="hidden" name="revision" value="{{ attempt.revision }}">
+    {% for question in exam.questions %}
+      <fieldset class="panel question-card">
+        <legend>Question {{ loop.index }} <span class="muted">· {{ question.marks }} marks</span></legend>
+        <label for="answer-{{ loop.index }}">{{ question.prompt }}</label>
+        <textarea name="answers" id="answer-{{ loop.index }}" maxlength="{{ answer_limit }}" rows="5" autocomplete="off" spellcheck="false" placeholder="Type your answer here">{{ attempt.answers.get(loop.index0|string, '') }}</textarea>
+      </fieldset>
+    {% endfor %}
+    <div class="attempt-footer"><div><strong>Ready to submit?</strong><p>You can see your marks after teacher review.</p></div><button class="button primary" id="submit-exam">Submit exam →</button></div>
+  </form>
+{% endif %}
+{% endblock %}

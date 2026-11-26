@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ classroom.name }}{% endblock %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/dashboard#classrooms">← Classrooms</a><h1>{{ classroom.name }}</h1>{% if classroom.description %}<p class="muted">{{ classroom.description }}</p>{% endif %}</div><a class="button primary" href="/teacher/classrooms/{{ classroom.id }}/exams/new">Create exam <span aria-hidden="true">+</span></a></header>
+<div class="panel join-summary"><div><strong>Classroom code</strong><p class="muted">Share with students so they can join.</p></div><span class="code large">{{ classroom.code }}</span></div>
+<section class="section"><div class="section-heading"><h2>Exams</h2></div>
+  {% if exams %}<div class="table-wrap"><table><thead><tr><th scope="col">Exam</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>
+    {% for exam, state in exams %}<tr><th scope="row">{{ exam.title }}</th><td><span class="badge {{ state }}">{{ state|capitalize }}</span></td><td class="align-right"><a class="text-action" href="/teacher/exams/{{ exam.id }}">Manage →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty"><strong>No exams yet</strong><p>Create an exam to add questions and marks.</p></div>{% endif %}
+</section>
+<section class="section"><div class="section-heading"><h2>Students <span class="count">{{ roster|length }}</span></h2></div>
+  {% if roster %}<div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Email address</th></tr></thead><tbody>
+    {% for student in roster %}<tr><th scope="row">{{ student.name }}</th><td>{{ student.email }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty"><strong>No students enrolled yet</strong><p>Students appear here when they use the classroom code.</p></div>{% endif %}
+</section>
+{% endblock %}

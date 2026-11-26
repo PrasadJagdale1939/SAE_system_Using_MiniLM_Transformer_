@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Create classroom{% endblock %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/dashboard#classrooms">← Classrooms</a><h1>Create classroom</h1><p class="muted">A classroom is where students join and receive their exams.</p></div></header>
+<form class="panel stack form-panel" method="post" action="/teacher/classrooms">
+  <label for="name">Classroom name</label><input id="name" name="name" maxlength="120" required placeholder="e.g. Applied Machine Learning">
+  <label for="description">Description <span class="muted">optional</span></label><textarea id="description" name="description" maxlength="1000" rows="4"></textarea>
+  <div class="actions"><button class="button primary">Create classroom</button><a class="button secondary" href="/dashboard#classrooms">Cancel</a></div>
+</form>
+{% endblock %}

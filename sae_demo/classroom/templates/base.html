@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Classroom{% endblock %} · SAE</title>
+  <link rel="stylesheet" href="/assets/classroom.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if account %}
+    <div class="workspace">
+      <aside class="sidebar">
+        <a class="brand" href="/dashboard"><span class="brand-icon" aria-hidden="true">S</span><span>SAE <small>Assessments</small></span></a>
+        <div class="sidebar-body">
+          <p class="workspace-label">{{ account.role|capitalize }} workspace</p>
+          <nav aria-label="Workspace">
+            <a href="/dashboard" {% if request.url.path == '/dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">◫</span> Overview</a>
+            <a href="/dashboard#classrooms"><span aria-hidden="true">▦</span> Classrooms</a>
+            <a href="/dashboard#exams"><span aria-hidden="true">▤</span> {% if account.role == 'teacher' %}Exams{% else %}Exams &amp; results{% endif %}</a>
+          </nav>
+        </div>
+        <div class="session-profile">
+          <span class="avatar" aria-hidden="true">{{ account.name[0]|upper }}</span>
+          <div><strong>{{ account.name }}</strong><small>{{ account.role|capitalize }}</small></div>
+          <form method="post" action="/logout"><button class="logout">Sign out</button></form>
+        </div>
+      </aside>
+      <main class="main" id="main">
+        {% block workspace %}{% endblock %}
+      </main>
+    </div>
+  {% else %}
+    {% block public %}{% endblock %}
+  {% endif %}
+</body>
+</html>

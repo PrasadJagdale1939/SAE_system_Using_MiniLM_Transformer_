@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block workspace %}
+{% set teacher = account.role == 'teacher' %}
+<header class="page-header"><div><p class="breadcrumb">Workspace / Overview</p><h1>{{ 'Teacher dashboard' if teacher else 'Student dashboard' }}</h1></div></header>
+<section class="hero">
+  <div><h2>Welcome, {{ account.name.split()[0] }}.</h2><p>{% if teacher %}Manage your exams and review student answers before marks go live.{% else %}Join your classrooms, take exams, and return to your published results.{% endif %}</p></div>
+  <a class="button hero-button" href="{{ '/teacher/classrooms/new' if teacher else '#classrooms' }}">{{ 'Create classroom' if teacher else 'Join classroom' }} <span aria-hidden="true">→</span></a>
+</section>
+<section class="stats" aria-label="Overview counts">
+  {% for label, value in stats %}
+    <article class="stat"><span class="stat-icon" aria-hidden="true">{{ ['▦', '▤', '✓'][loop.index0] }}</span><div><p>{{ label }}</p><strong>{{ value }}</strong></div></article>
+  {% endfor %}
+</section>
+<section class="section" id="exams" aria-labelledby="exams-title">
+  <div class="section-heading"><div><h2 id="exams-title">{{ 'Exams' if teacher else 'Exams & results' }}</h2><p>{{ 'Open drafts, manage live exams, and review submissions.' if teacher else 'Open an exam or revisit your saved answers and published marks.' }}</p></div></div>
+  {% if exams %}
+    <div class="table-wrap dashboard-exams"><table><thead><tr><th scope="col">Exam</th><th scope="col">Status</th><th scope="col">{{ 'Submissions to review' if teacher else 'Deadline' }}</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+      <tbody>{% for exam, label, state, detail in exams %}
+        {% set display = ('submitted' if detail and detail.submitted_at and state == 'open' else state) if not teacher else state %}
+        <tr><th scope="row"><span class="row-title">{{ exam.title }}</span><small>{{ label }}</small></th><td><span class="badge {{ display }}">{{ {'draft':'Draft','open':'Open','closed':'In review','published':'Published','submitted':'Submitted'}[display] }}</span></td>
+        <td class="exam-meta">{% if teacher %}{% if state == 'closed' %}<span class="mobile-label">To review </span>{{ detail }}{% else %}—{% endif %}{% else %}<span class="mobile-label">Deadline </span>{{ exam.deadline|date }}{% endif %}</td>
+        <td class="align-right"><a class="text-action" href="/{{ account.role }}/exams/{{ exam.id }}">{% if teacher %}Manage{% elif state == 'published' %}View results{% elif display == 'open' %}Open exam{% else %}View status{% endif %} <span aria-hidden="true">→</span></a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  {% else %}
+    <div class="empty"><strong>No exams yet</strong><p>{{ 'Create an exam inside one of your classrooms.' if teacher else 'Your exams will appear here once a teacher opens them.' }}</p></div>
+  {% endif %}
+</section>
+<section class="section" id="classrooms" aria-labelledby="classrooms-title">
+  <div class="section-heading"><div><h2 id="classrooms-title">Classrooms</h2><p>{{ 'Share a classroom code with your students.' if teacher else 'Enroll using the code from your teacher.' }}</p></div>
+    {% if teacher %}<a class="button secondary" href="/teacher/classrooms/new">New classroom <span aria-hidden="true">+</span></a>{% endif %}
+  </div>
+  {% if not teacher %}
+    <form class="join-card" method="post" action="/student/classrooms/join"><label for="code">Classroom code</label><input id="code" name="code" maxlength="16" placeholder="Enter class code" required autocomplete="off" autocapitalize="characters"><button class="button primary">Join</button></form>
+  {% endif %}
+  {% if classes %}
+    <div class="card-grid">
+    {% for classroom in classes %}
+      <article class="class-card"><span class="stat-icon" aria-hidden="true">▦</span><h3>{{ classroom.name }}</h3>{% if classroom.description %}<p>{{ classroom.description }}</p>{% endif %}
+        {% if teacher %}<div class="class-card-actions"><span class="code">{{ classroom.code }}</span><a class="text-action" href="/teacher/classrooms/{{ classroom.id }}">Open classroom →</a></div>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+  {% elif teacher %}
+    <div class="empty"><strong>No classrooms yet</strong><p>Create a classroom to invite students and set your first exam.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page unavailable{% endblock %}
+{% block public %}
+<main class="error-page" id="main"><div class="panel"><p class="breadcrumb">{{ code }}</p><h1>We couldn’t complete that request</h1><p class="muted">{{ message }}</p><a class="button primary" href="/dashboard">Go to dashboard</a></div></main>
+{% endblock %}

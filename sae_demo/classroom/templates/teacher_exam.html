@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/teacher/classrooms/{{ classroom.id }}">← {{ classroom.name }}</a><h1>{{ exam.title }}</h1><p class="muted">{{ exam.questions|length }} questions · {{ maximum }} marks · {{ exam.duration_minutes }} minutes</p></div><span class="badge {{ state }}">{{ {'draft':'Draft','open':'Open','closed':'In review','published':'Published'}[state] }}</span></header>
+<ol class="phase-list" aria-label="Exam stages">
+  {% for phase, label in [('draft','Draft'),('open','Open exam'),('closed','Review marks'),('published','Published')] %}
+    <li {% if phase == state %}aria-current="step"{% endif %}>{{ label }}</li>
+  {% endfor %}
+</ol>
+<section class="panel exam-state">
+  {% if state == 'draft' %}
+    <div><h2>Ready to open?</h2><p>Opening the exam starts its {{ exam.duration_minutes }}-minute timer for all enrolled students.</p></div>
+    <div class="actions"><a class="button secondary" href="/teacher/exams/{{ exam.id }}/edit">Edit questions</a><form method="post" action="/teacher/exams/{{ exam.id }}/state"><button class="button primary" name="action" value="open">Open exam</button></form></div>
+  {% elif state == 'open' %}
+    <div><h2>Exam is open</h2><p>Closes {{ exam.deadline|date }}. Ending early submits each started exam with its last saved answers.</p></div>
+    <form method="post" action="/teacher/exams/{{ exam.id }}/state"><button class="button secondary" name="action" value="close">End exam now</button></form>
+  {% elif state == 'closed' %}
+    <div><h2>Review before publishing</h2><p>{% if remaining %}{{ remaining }} of {{ attempts|length }} submissions still need confirmation.{% elif attempts %}All {{ attempts|length }} submissions are confirmed. Publishing releases the marks to students.{% else %}This exam has no submissions.{% endif %}</p></div>
+    <form method="post" action="/teacher/exams/{{ exam.id }}/state"><button class="button primary" name="action" value="publish" {% if remaining or not attempts %}disabled{% endif %}>Publish marks</button></form>
+  {% else %}
+    <div><h2>Marks published</h2><p>Students can see their marks, questions, and saved answers. Published {{ exam.published_at|date }}.</p></div>
+  {% endif %}
+</section>
+<section class="section"><div class="section-heading"><h2>Submissions <span class="count">{{ attempts|length }}</span></h2></div>
+{% if attempts %}
+  <div class="table-wrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>
+    {% for attempt, student_name in attempts %}
+      <tr><th scope="row">{{ student_name }}</th><td><span class="badge {{ 'published' if attempt.reviewed_at else 'draft' }}">{{ 'Confirmed' if attempt.reviewed_at else 'Awaiting review' if state == 'closed' else 'Submitted' if attempt.submitted_at else 'In progress' }}</span></td>
+      <td class="align-right">{% if state in ['closed','published'] %}<a class="text-action" href="/teacher/exams/{{ exam.id }}/attempts/{{ attempt.id }}">{{ 'View marks' if state == 'published' else 'Review answers' }} →</a>{% endif %}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+{% else %}<div class="empty"><strong>No submissions yet</strong><p>Student attempts appear here once they start the exam.</p></div>{% endif %}
+</section>
+<section class="section"><div class="section-heading"><h2>Questions</h2></div>
+  {% for question in exam.questions %}<article class="panel question-preview"><span class="pill">Q{{ loop.index }}</span><p>{{ question.prompt }}</p><span class="muted">{{ question.marks }} marks</span></article>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{% if register %}Create student account{% else %}Sign in{% endif %}{% endblock %}
+{% block public %}
+<main class="auth-layout" id="main">
+  <section class="auth-art">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">S</span><span>SAE <small>Assessments</small></span></a>
+    <div class="auth-intro">
+      <h1>Automatic Subjective Answer Evaluation System</h1>
+      <p>Take exams, review answers, and publish marks from the same classroom workspace.</p>
+    </div>
+    <div class="auth-illustration" aria-hidden="true">
+      <div class="paper paper-back"></div>
+      <div class="paper paper-front"><i></i><i></i><i></i><i></i></div>
+      <div class="paper-check">✓</div>
+    </div>
+  </section>
+  <section class="auth-panel" aria-label="{% if register %}Registration{% else %}Sign in{% endif %}">
+    <div class="auth-form">
+      <h2>{% if register %}Create a student account{% else %}Welcome back{% endif %}</h2>
+      <p class="muted">{% if register %}Use the class code from your teacher after signing up.{% else %}Sign in to open your teacher or student workspace.{% endif %}</p>
+      {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ '/register' if register else '/login' }}" class="stack">
+        {% if register %}
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="100" value="{{ name|default('') }}">
+        {% endif %}
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="{{ email|default('') }}" placeholder="you@example.com">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" required maxlength="128" {% if register %}minlength="10" aria-describedby="password-help"{% endif %}>
+        {% if register %}<small id="password-help" class="muted">Use at least 10 characters.</small>{% endif %}
+        <button class="button primary full">{{ 'Create account' if register else 'Sign in' }} <span aria-hidden="true">→</span></button>
+      </form>
+      {% if register %}
+        <p class="auth-footer">Have an account? <a href="/login">Sign in</a></p>
+      {% else %}
+        <p class="auth-footer">New student? <a href="/register">Create an account</a></p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

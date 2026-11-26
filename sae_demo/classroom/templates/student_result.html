@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/dashboard#exams">← Exams &amp; results</a><h1>{{ exam.title }}</h1></div>
+  {% if published %}<span class="badge published">Published</span>{% elif attempt %}<span class="badge closed">Awaiting publication</span>{% endif %}</header>
+{% if published %}
+  <section class="hero result-hero"><div><h2>Your published result</h2><p>Reviewed by your teacher · {{ exam.published_at|date }}</p></div><strong class="result-total">{{ awarded }}<small> / {{ maximum }}</small></strong></section>
+  <section class="section"><div class="section-heading"><h2>Your questions &amp; answers</h2></div>
+  {% for question in exam.questions %}
+    {% set key = loop.index0|string %}{% set grade = attempt.grades[key] %}
+    <article class="panel result-card">
+      <header><span class="pill">Q{{ loop.index }}</span><h3>{{ question.prompt }}</h3><span class="badge published">{{ grade.score }} / {{ question.marks }}</span></header>
+      <h4>Your answer</h4><p class="preserve">{{ attempt.answers.get(key) or 'No answer submitted' }}</p>
+      {% if grade.feedback %}<h4>Teacher feedback</h4><p class="preserve">{{ grade.feedback }}</p>{% endif %}
+    </article>
+  {% endfor %}
+  </section>
+{% elif attempt %}
+  <section class="panel start-exam"><h2>Your answers are saved</h2><p>Your teacher will review this exam before publishing marks. Return here to see your final score and saved answers once marks are published.</p><a class="button secondary" href="/dashboard#exams">Back to exams</a></section>
+{% else %}
+  <section class="panel start-exam"><h2>Exam closed</h2><p>You have no submitted attempt for this exam.</p><a class="button secondary" href="/dashboard#exams">Back to exams</a></section>
+{% endif %}
+{% endblock %}

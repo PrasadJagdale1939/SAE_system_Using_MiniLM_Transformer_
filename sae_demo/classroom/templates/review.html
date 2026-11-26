@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Review {{ student.name }}{% endblock %}
+{% block head %}
+  {% if not attempt.suggestions and exam.state != 'published' and not model_failed %}
+  <script src="/assets/review-suggestions.js" defer></script>
+  {% endif %}
+{% endblock %}
+{% block workspace %}
+{% set locked = exam.state == 'published' %}
+<header class="page-header"><div><a class="breadcrumb" href="/teacher/exams/{{ exam.id }}">← {{ exam.title }}</a><h1>{{ student.name }}’s submission</h1><p class="muted">{{ exam.questions|length }} questions · {{ maximum }} marks</p></div>
+  {% if attempt.reviewed_at %}<span class="badge published">Confirmed · {{ awarded }}/{{ maximum }}</span>{% else %}<span class="badge closed">Awaiting review</span>{% endif %}</header>
+{% if model_failed %}<p class="notice error" role="alert">The model could not generate marks. In the server terminal, run <code>uv run python -m sae_demo.classroom.manage prepare-model</code>, then retry the suggestions.</p>{% endif %}
+<div class="panel exam-state">
+  <div><h2>Model suggestions</h2><p>{{ model_name }} compares the meaning of each answer with the reference. Review each suggestion before confirming marks.</p></div>
+  {% if not attempt.suggestions and not locked %}<form id="model-suggestions-form" method="post" action="/teacher/exams/{{ exam.id }}/attempts/{{ attempt.id }}/suggest"><button class="button secondary">{{ 'Retry suggestions' if model_failed else 'Generate suggestions' }}</button><span id="model-suggestions-status" class="sr-only" role="status"></span></form>{% endif %}
+</div>
+<form class="stack review-form" method="post" action="/teacher/exams/{{ exam.id }}/attempts/{{ attempt.id }}/review">
+  {% for question in exam.questions %}
+    {% set key = loop.index0|string %}{% set suggestion = attempt.suggestions.get(key) %}{% set saved = attempt.grades.get(key) %}
+    <article class="panel review-card">
+      <header><span class="pill">Q{{ loop.index }}</span><h2>{{ question.prompt }}</h2><span class="muted">{{ question.marks }} marks</span></header>
+      <div class="compare-grid">
+        <div><h3>Student answer</h3><p class="preserve">{{ attempt.answers.get(key) or 'No answer submitted' }}</p></div>
+        <div><h3>Reference answer</h3><p class="preserve">{{ question.reference }}</p></div>
+      </div>
+      {% if suggestion %}<div class="suggestion"><strong>{% if suggestion.score is not none %}Suggested {{ suggestion.score }}/{{ question.marks }}{% else %}Needs a teacher mark{% endif %}</strong><span>{% if suggestion.similarity is not none %}Similarity {{ '%.0f'|format(suggestion.similarity * 100) }}% · {% endif %}{{ suggestion.note }}</span></div>{% endif %}
+      <div class="grade-fields">
+        <label class="marks-field">Teacher marks <span class="sr-only">for question {{ loop.index }}</span><input name="scores" type="number" min="0" max="{{ question.marks }}" value="{{ saved.score if saved else suggestion.score if suggestion and suggestion.score is not none else '' }}" required {% if locked %}readonly{% endif %}></label>
+        <label>Feedback <span class="muted">optional</span><textarea name="feedback" rows="2" maxlength="1000" {% if locked %}readonly{% endif %}>{{ saved.feedback if saved else '' }}</textarea></label>
+      </div>
+    </article>
+  {% endfor %}
+  {% if not locked %}
+    <div class="actions"><button class="button primary">Confirm reviewed marks</button><a class="button secondary" href="/teacher/exams/{{ exam.id }}">Back to submissions</a></div>
+  {% endif %}
+</form>
+{% endblock %}

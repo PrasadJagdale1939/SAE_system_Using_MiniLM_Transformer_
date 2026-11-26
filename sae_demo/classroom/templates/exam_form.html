@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit exam' if exam else 'Create exam' }}{% endblock %}
+{% block head %}<script src="/assets/exam-builder.js" defer></script>{% endblock %}
+{% macro question_row(prompt='', reference='', marks=5) %}
+  <fieldset class="panel question-card" data-question>
+    <legend>Question <span data-number></span></legend>
+    <label>Question prompt<textarea name="prompts" rows="2" maxlength="1200" required>{{ prompt }}</textarea></label>
+    <label>Reference answer<textarea name="references" rows="3" maxlength="1200" required>{{ reference }}</textarea></label>
+    <div class="row-actions"><label class="marks-field">Maximum marks<input name="marks" type="number" min="1" max="100" step="1" value="{{ marks }}" required></label><button type="button" class="button quiet" data-remove>Remove question</button></div>
+  </fieldset>
+{% endmacro %}
+{% block workspace %}
+<header class="page-header"><div><a class="breadcrumb" href="/teacher/classrooms/{{ classroom.id }}">← {{ classroom.name }}</a><h1>{{ 'Edit exam' if exam else 'Create exam' }}</h1><p class="muted">Add questions, reference answers, and maximum marks.</p></div></header>
+<form class="stack form-panel wide" method="post" action="/teacher/classrooms/{{ classroom.id }}/exams">
+  {% if exam %}<input type="hidden" name="exam_id" value="{{ exam.id }}">{% endif %}
+  <div class="panel stack">
+    <div class="field-grid"><label>Exam title<input name="title" required maxlength="140" value="{{ exam.title if exam else '' }}" placeholder="e.g. Introduction to Data Science"></label>
+      <label>Duration in minutes<input name="duration" type="number" min="1" max="240" value="{{ exam.duration_minutes if exam else 30 }}" required></label></div>
+    <label>Instructions <span class="muted">optional</span><textarea name="instructions" rows="3" maxlength="2000">{{ exam.instructions if exam else '' }}</textarea></label>
+  </div>
+  <div id="questions" data-limit="{{ limit }}" class="stack">
+    {% if exam %}{% for question in exam.questions %}{{ question_row(question.prompt, question.reference, question.marks) }}{% endfor %}{% else %}{{ question_row() }}{% endif %}
+  </div>
+  <template id="question-template">{{ question_row() }}</template>
+  <div class="actions"><button type="button" id="add-question" class="button secondary">+ Add question</button><button class="button primary">Save exam draft</button></div>
+</form>
+{% endblock %}
