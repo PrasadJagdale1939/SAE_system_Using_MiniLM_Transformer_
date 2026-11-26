@@ -1,0 +1,9 @@
+*/*.pyc
+**/*.pyc
+.git/
+env/
+.venv/
+.vercel/
+sae-classroom.sqlite3*
+*.pyc
+staticfiles/
